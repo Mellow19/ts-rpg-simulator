@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TS RPG Portfolio Showcase</title>
+    <style>
+      :root {
+        --bg-dark: #0b0b0e;
+        --panel-dark: #16161a;
+        --ts-purple: #8257e5;
+        --hp-green: #00b37e;
+        --mana-blue: #00b3f5;
+        --enemy-red: #f75a68;
+        --text-gray: #afafbd;
+      }
+
+      body { 
+        background: var(--bg-dark); 
+        color: #e1e1e6; 
+        font-family: system-ui, -apple-system, sans-serif; 
+        display: flex; 
+        justify-content: center; 
+        align-items: center; 
+        min-height: 100vh; 
+        margin: 0; 
+        padding: 20px; 
+        box-sizing: border-box; 
+      }
+
+      .showcase-container { 
+        display: flex; 
+        gap: 30px; 
+        max-width: 1200px; 
+        width: 100%; 
+      }
+      
+      /* Game Terminal Layout (Left) */
+      .game-container { 
+        flex: 1.2; 
+        background: var(--panel-dark); 
+        padding: 30px; 
+        border-radius: 16px; 
+        box-shadow: 0 20px 40px rgba(0,0,0,0.7); 
+        border: 1px solid #29292e; 
+      }
+
+      .battle-arena {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 25px;
+        background: #0f0f12;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #202024;
+      }
+
+      .character-box h4 { margin: 0 0 10px 0; font-size: 18px; font-weight: 700; }
+      .player-box h4 { color: var(--hp-green); }
+      .enemy-box h4 { color: var(--enemy-red); text-align: right; }
+
+      /* Visual Stat Bars */
+      .stat-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: var(--text-gray); font-family: monospace; }
+      .bar { background: #29292e; height: 12px; border-radius: 6px; overflow: hidden; margin-bottom: 12px; position: relative; }
+      .fill { height: 100%; width: 100%; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+      
+      .hp-fill { background: linear-gradient(90deg, #00875f, var(--hp-green)); }
+      .mana-fill { background: linear-gradient(90deg, #007399, var(--mana-blue)); }
+      .enemy-hp-fill { background: linear-gradient(90deg, #c53030, var(--enemy-red)); margin-left: auto; }
+
+      .inventory-badge { background: #202024; padding: 6px 12px; border-radius: 6px; font-size: 13px; color: #fff; display: inline-block; border: 1px solid #29292e; font-family: monospace; }
+
+      /* Controller Actions buttons */
+      .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 25px; }
+      button { 
+        border: none; 
+        color: white; 
+        padding: 16px; 
+        border-radius: 8px; 
+        font-weight: bold; 
+        font-size: 14px;
+        cursor: pointer; 
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+      }
+      
+      #btn-attack { background: #1b2d24; color: #52d68c; border: 1px solid #224a34; }
+      #btn-attack:hover:not(:disabled) { background: #224a34; box-shadow: 0 0 12px rgba(82,214,140,0.3); }
+      
+      #btn-spell { background: #1c2835; color: #66bdff; border: 1px solid #253e56; }
+      #btn-spell:hover:not(:disabled) { background: #253e56; box-shadow: 0 0 12px rgba(102,189,255,0.3); }
+
+      #btn-pot-h { background: #351c20; color: #ff6b81; border: 1px solid #56252d; }
+      #btn-pot-h:hover:not(:disabled) { background: #56252d; box-shadow: 0 0 12px rgba(255,107,129,0.3); }
+
+      #btn-pot-m { background: #2b1c35; color: #cc66ff; border: 1px solid #442556; }
+      #btn-pot-m:hover:not(:disabled) { background: #442556; box-shadow: 0 0 12px rgba(204,102,255,0.3); }
+
+      button:disabled { background: #202024 !important; color: #575768 !important; border: 1px solid #29292e !important; cursor: not-allowed; box-shadow: none; transform: none; }
+      button:active:not(:disabled) { transform: scale(0.98); }
+
+      .logs { height: 160px; overflow-y: auto; background: #070709; padding: 15px; border-radius: 8px; font-size: 13px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #202024; font-family: monospace; }
+      .log-item { padding: 6px 10px; border-radius: 4px; border-left: 4px solid #7c7c8a; background: rgba(255,255,255,0.02); }
+      .player-action { border-color: var(--hp-green); color: #83eec1; background: rgba(0,179,126,0.05); }
+      .enemy-action { border-color: var(--enemy-red); color: #ffa3ac; background: rgba(247,90,104,0.05); }
+      .system { border-color: var(--ts-purple); color: #c4adff; background: rgba(130,87,229,0.05); }
+      .death { border-color: #ffb800; font-weight: bold; color: #ffb800; background: rgba(255,184,0,0.05); text-transform: uppercase; letter-spacing: 1px; }
+
+      /* Inspector System Panel (Right) */
+      .inspector-container { flex: 0.9; background: #111114; padding: 30px; border-radius: 16px; border: 1px solid #29292e; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+      .inspector-header h3 { color: var(--ts-purple); margin: 0; display: flex; align-items: center; gap: 10px; font-size: 20px; }
+      .badge { background: #1c1335; color: #9871f5; padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; border: 1px solid #3b2382; letter-spacing: 0.5px; }
+      .explain-box { background: var(--panel-dark); padding: 18px; border-radius: 8px; border-left: 4px solid var(--ts-purple); margin: 20px 0; font-size: 14px; line-height: 1.6; color: #c4c4d1; }
+      .code-display { background: var(--bg-dark); padding: 16px; border-radius: 8px; font-family: 'Fira Code', monospace; font-size: 13px; color: #e1e1e6; border: 1px solid #202024; white-space: pre-wrap; overflow-x: auto; line-height: 1.5; }
+    </style>
+  </head>
+  <body>
+    <div class="showcase-container">
+      <div class="game-container">
+        <h2 style="margin: 0 0 6px 0; color: #fff; font-size: 24px; font-weight: 800;">⚔️ TS Battle Simulator</h2>
+        <p style="color: var(--text-gray); font-size: 14px; margin: 0 0 25px 0;">An interactive sandbox demonstrating compile-time state mechanics.</p>
+        
+        <div class="battle-arena">
+          <div class="character-box player-box">
+            <h4>Hero</h4>
+            
+            <div class="stat-label"><span>HEALTH POINTS</span><span id="txt-hp">100/100</span></div>
+            <div class="bar"><div id="bar-hp" class="fill hp-fill"></div></div>
+            
+            <div class="stat-label"><span>MANA ENERGY</span><span id="txt-mana">50/50</span></div>
+            <div class="bar"><div id="bar-mana" class="fill mana-blue mana-fill"></div></div>
+            
+            <div class="inventory-badge">🎒 Potions: H(<span id="pot-h">2</span>) | M(<span id="pot-m">1</span>)</div>
+          </div>
+          
+          <div class="character-box enemy-box">
+            <h4>Goblin King</h4>
+            <div class="stat-label"><span>ENEMY HEALTH</span><span id="txt-ehp">120/120</span></div>
+            <div class="bar"><div id="bar-ehp" class="fill enemy-hp-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="btn-attack">⚔️ Slash Attack</button>
+          <button id="btn-spell">🔥 Fireball Spell</button>
+          <button id="btn-pot-h">❤️ Health Flask</button>
+          <button id="btn-pot-m">🧪 Mana Elixir</button>
+        </div>
+
+        <div class="logs" id="log-container"></div>
+      </div>
+
+      <div class="inspector-container">
+        <div>
+          <div class="inspector-header">
+            <h3>🔍 Compiler Architecture Inspector <span class="badge">ACTIVE INTERCEPT</span></h3>
+          </div>
+          <div class="explain-box" id="inspect-explanation">
+            <strong>Welcome Recruiter!</strong><br><br>
+            This dashboard runs completely on a type-safe TypeScript state machine. Click any battle action control button on the left panel to trigger a memory tracking intercept and inspect the real-time code models.
+          </div>
+        </div>
+        <div>
+          <h5 style="margin:0 0 8px 0; color: var(--ts-purple); text-transform:uppercase; font-size:11px; letter-spacing:1px; font-weight: 700;">Intercepted Type Blueprint</h5>
+          <div class="code-display" id="inspect-code">// System engine listening for data operations...</div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
